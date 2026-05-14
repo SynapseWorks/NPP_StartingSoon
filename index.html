@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newcastle Port Pulse — Starting Soon</title>
+  <style>
+    :root {
+      --bg: #020304;
+      --card: rgba(8, 10, 13, 0.74);
+      --gold: #e29625;
+      --cream: #f3ead8;
+      --muted: rgba(243, 234, 216, 0.62);
+      --line: rgba(243, 234, 216, 0.14);
+      --glow: rgba(226, 150, 37, 0.32);
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: var(--cream);
+      font-family: var(--font);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(226,150,37,0.12), transparent 28%),
+        radial-gradient(circle at 20% 80%, rgba(243,234,216,0.045), transparent 28%),
+        linear-gradient(135deg, #000 0%, #05070d 52%, #120b04 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: clamp(18px, 2vw, 36px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(14px, 1.4vw, 24px);
+      isolation: isolate;
+    }
+
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stage::before {
+      background:
+        linear-gradient(to right, rgba(243,234,216,0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(243,234,216,0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(circle at center, black 0%, transparent 76%);
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    .stage::after {
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.018),
+          rgba(255,255,255,0.018) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        radial-gradient(circle at center, transparent 0 48%, rgba(0,0,0,0.72) 82%, #000 100%);
+      opacity: 0.42;
+      mix-blend-mode: screen;
+      z-index: 10;
+    }
+
+    .noise {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(243,234,216,0.22) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 82% 18%, rgba(226,150,37,0.18) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 72% 88%, rgba(243,234,216,0.14) 0 1px, transparent 1.5px);
+      background-size: 190px 170px, 230px 210px, 270px 240px;
+      opacity: 0.18;
+      animation: noiseFlicker 1.9s steps(2) infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes noiseFlicker {
+      0%, 100% { opacity: 0.13; }
+      50% { opacity: 0.24; }
+    }
+
+    header,
+    footer,
+    .main-panel {
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+    }
+
+    .eyebrow,
+    .status-label,
+    .ticker-label,
+    .meta-label {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 900;
+      font-size: clamp(0.64rem, 0.75vw, 0.78rem);
+    }
+
+    .brand h1 {
+      color: var(--cream);
+      text-transform: uppercase;
+      font-size: clamp(1.65rem, 3.1vw, 3.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      font-weight: 950;
+      text-shadow: 0 0 24px rgba(226,150,37,0.15);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: clamp(0.86rem, 1vw, 1.05rem);
+      font-weight: 650;
+    }
+
+    .clock-card {
+      min-width: 150px;
+      text-align: right;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.34);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.28);
+    }
+
+    .clock {
+      color: var(--cream);
+      font-size: clamp(1.2rem, 2vw, 2.1rem);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+
+    .main-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+      gap: clamp(16px, 1.6vw, 28px);
+      min-height: 0;
+    }
+
+    .broadcast-card,
+    .side-card,
+    .ticker-bar {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: clamp(22px, 2vw, 34px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 28px 90px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+
+    .broadcast-card {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      padding: clamp(28px, 4vw, 64px);
+    }
+
+    .radar {
+      position: absolute;
+      width: min(64vh, 48vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(226,150,37,0.34);
+      border-radius: 50%;
+      opacity: 0.62;
+      background:
+        radial-gradient(circle, transparent 0 21%, rgba(226,150,37,0.16) 21.4% 21.9%, transparent 22% 43%, rgba(226,150,37,0.12) 43.4% 43.9%, transparent 44% 66%, rgba(226,150,37,0.1) 66.4% 66.9%, transparent 67%),
+        linear-gradient(to right, transparent 49.8%, rgba(243,234,216,0.16) 50%, transparent 50.2%),
+        linear-gradient(to bottom, transparent 49.8%, rgba(243,234,216,0.16) 50%, transparent 50.2%);
+      filter: drop-shadow(0 0 24px rgba(226,150,37,0.14));
+    }
+
+    .radar::before {
+      content: "";
+      position: absolute;
+      inset: 50% 50% auto auto;
+      width: 50%;
+      height: 3px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(226,150,37,0.9), rgba(243,234,216,0.22), transparent);
+      animation: sweep 12s linear infinite;
+    }
+
+    .radar::after {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border-radius: 50%;
+      border: 1px dashed rgba(243,234,216,0.14);
+      animation: breathe 7s ease-in-out infinite;
+    }
+
+    @keyframes sweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.18; transform: scale(0.94); }
+      50% { opacity: 0.62; transform: scale(1); }
+    }
+
+    .center-copy {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 780px;
+      display: grid;
+      justify-items: center;
+      gap: clamp(12px, 1.4vw, 20px);
+    }
+
+    .signal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 20px var(--gold);
+      animation: pulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 950;
+      font-size: clamp(0.72rem, 0.9vw, 0.95rem);
+    }
+
+    .center-copy h2 {
+      color: var(--cream);
+      text-transform: uppercase;
+      font-size: clamp(3rem, 8vw, 8.4rem);
+      line-height: 0.82;
+      letter-spacing: -0.08em;
+      font-weight: 950;
+      text-shadow: 0 20px 80px rgba(0,0,0,0.35);
+    }
+
+    .center-copy p {
+      color: var(--muted);
+      font-size: clamp(1rem, 1.35vw, 1.35rem);
+      line-height: 1.45;
+      max-width: 620px;
+    }
+
+    .side-card {
+      padding: clamp(18px, 1.8vw, 28px);
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+    }
+
+    .info-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .info-row {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .info-row:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .info-value {
+      color: var(--cream);
+      font-size: clamp(1rem, 1.25vw, 1.35rem);
+      font-weight: 900;
+      margin-top: 6px;
+      letter-spacing: -0.035em;
+    }
+
+    .info-note {
+      color: var(--muted);
+      font-size: clamp(0.78rem, 0.9vw, 0.95rem);
+      line-height: 1.4;
+      margin-top: 5px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px;
+      background: rgba(0,0,0,0.28);
+    }
+
+    .mini strong {
+      display: block;
+      color: var(--gold);
+      font-size: 0.92rem;
+      margin-top: 5px;
+    }
+
+    footer {
+      min-height: 52px;
+    }
+
+    .ticker-bar {
+      height: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      border-radius: 22px;
+    }
+
+    .ticker-label,
+    .ticker-clock {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .ticker-label {
+      background: rgba(226,150,37,0.13);
+      border-right: 1px solid rgba(226,150,37,0.28);
+    }
+
+    .ticker-clock {
+      color: var(--gold);
+      border-left: 1px solid var(--line);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticker-window {
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 45s linear infinite;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      font-size: 0.92rem;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-100%); }
+    }
+
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+
+      .stage {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      .main-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .broadcast-card {
+        min-height: 520px;
+      }
+
+      .radar {
+        width: min(520px, 78vw);
+      }
+
+      .ticker-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .ticker-label,
+      .ticker-clock {
+        padding: 12px;
+        border: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage {
+        padding: 12px;
+      }
+
+      header {
+        display: grid;
+      }
+
+      .clock-card {
+        text-align: left;
+        min-width: 0;
+      }
+
+      .broadcast-card {
+        min-height: 500px;
+        padding: 24px;
+      }
+
+      .center-copy h2 {
+        font-size: clamp(3.2rem, 18vw, 5.2rem);
+      }
+
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 720px) and (min-width: 981px) {
+      .stage {
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .center-copy h2 {
+        font-size: clamp(3.4rem, 7vw, 7rem);
+      }
+
+      .side-card {
+        padding: 16px;
+      }
+
+      .info-stack {
+        gap: 11px;
+      }
+
+      .info-row {
+        padding-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="noise" aria-hidden="true"></div>
+
+    <header>
+      <div class="brand">
+        <div class="eyebrow">Newcastle Port Pulse</div>
+        <h1>Standby<br />Transmission</h1>
+        <p>Your Signal on the Lakeshore.</p>
+      </div>
+
+      <div class="clock-card">
+        <div class="meta-label">Local Time</div>
+        <div id="clock" class="clock">00:00</div>
+      </div>
+    </header>
+
+    <section class="main-panel">
+      <div class="broadcast-card">
+        <div class="radar" aria-hidden="true"></div>
+
+        <div class="center-copy">
+          <div class="status-line">
+            <span class="signal-dot"></span>
+            <span>Signal Acquiring</span>
+          </div>
+
+          <h2>Starting<br />Soon</h2>
+
+          <p>
+            Broadcast systems are warming. Field recordings, weather notes, and late-night signal tests are preparing for transmission.
+          </p>
+        </div>
+      </div>
+
+      <aside class="side-card">
+        <div class="info-stack">
+          <div class="info-row">
+            <div class="meta-label">Next Program</div>
+            <div class="info-value">Signals After Dark</div>
+            <div class="info-note">Ambient weather, quiet roads, lakeshore atmosphere, and north shore reflections.</div>
+          </div>
+
+          <div class="info-row">
+            <div class="meta-label">Station Location</div>
+            <div class="info-value">Newcastle, Ontario</div>
+            <div class="info-note">North shore of Lake Ontario.</div>
+          </div>
+
+          <div class="info-row">
+            <div class="meta-label">Weather Relay</div>
+            <div class="info-value">11°C • Light Rain</div>
+            <div class="info-note">Lake wind and wet roads reported along the local corridor.</div>
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini">
+            <div class="meta-label">Broadcast</div>
+            <strong>Standby</strong>
+          </div>
+          <div class="mini">
+            <div class="meta-label">Relay</div>
+            <strong>Pending</strong>
+          </div>
+          <div class="mini">
+            <div class="meta-label">Archive</div>
+            <strong>Idle</strong>
+          </div>
+          <div class="mini">
+            <div class="meta-label">SAGE</div>
+            <strong>Awaiting Link</strong>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <footer>
+      <div class="ticker-bar">
+        <div class="ticker-label">Pulse Wire</div>
+        <div class="ticker-window">
+          <div class="ticker-track">
+            Newcastle Port Pulse is preparing transmission • Stay with the signal • Field audio, weather notes, late-night radio, and quiet lakeshore broadcasts are coming online •
+          </div>
+        </div>
+        <div id="tickerClock" class="ticker-clock">00:00</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      document.getElementById("clock").textContent = time;
+      document.getElementById("tickerClock").textContent = time;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
