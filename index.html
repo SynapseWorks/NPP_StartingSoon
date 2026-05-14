@@ -203,16 +203,34 @@
     }
 
     .radar::before {
-      content: "";
-      position: absolute;
-      inset: 50% 50% auto auto;
-      width: 50%;
-      height: 3px;
-      transform-origin: left center;
-      background: linear-gradient(90deg, rgba(226,150,37,0.9), rgba(243,234,216,0.22), transparent);
-      animation: sweep 12s linear infinite;
-    }
+  content: "";
 
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 50%;
+  height: 2px;
+
+  transform-origin: left center;
+  transform: translateY(-50%);
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(226,150,37,0.95),
+      rgba(243,234,216,0.42),
+      transparent
+    );
+
+  border-radius: 999px;
+
+  filter:
+    drop-shadow(0 0 8px rgba(226,150,37,0.55));
+
+  animation: sweep 12s linear infinite;
+}
     .radar::after {
       content: "";
       position: absolute;
@@ -222,10 +240,19 @@
       animation: breathe 7s ease-in-out infinite;
     }
 
-    @keyframes sweep {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
+@keyframes sweep {
+  from {
+    transform:
+      translateY(-50%)
+      rotate(0deg);
+  }
+
+  to {
+    transform:
+      translateY(-50%)
+      rotate(360deg);
+  }
+}
 
     @keyframes breathe {
       0%, 100% { opacity: 0.18; transform: scale(0.94); }
